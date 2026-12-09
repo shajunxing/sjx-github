@@ -422,7 +422,7 @@ shared struct result ssend(struct vm *pvm, uint8_t argc, struct value **argv) {
             tls,
             argv[1]->body.string.base,
             argv[1]->body.string.length);
-    trace_expr("%d", ret);
+    // trace_expr("%d", ret);
     if (ret < 0) return failure(alloc_sz(pvm, tls_error(tls)));
     return success(alloc_number(pvm, (double)ret));
 }
