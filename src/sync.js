@@ -39,7 +39,7 @@ function synchronize(token_file, cert_file, owner, repo, local_home) {
         let status = tonumber(fields[2]);
         let reason = fields[3];
         if (status >= 400 && status < 600) {
-            print(req_message);
+            /* 注意切勿打印 token */
             print(resp_message);
             throw reason;
         }
@@ -66,10 +66,13 @@ function synchronize(token_file, cert_file, owner, repo, local_home) {
             headers["Content-Type"] = "application/json";
             headers["Content-Length"] = body:: length():: tostring();
         }
-        let target = sprintf("https://api.github.com/repos/%s/%s/%s", owner, repo, path);
+        let target = sprintf("/repos/%s/%s/%s", owner, repo, path);
         let response = https_request("api.github.com", 443, method, target, headers, body);
         return response.body:: fromjson();
     }
+    /**第二步：获取当前 Commit 和 Tree */
+    let old_commit_sha = github_api("GET", "git/ref/heads/main").object.sha;
+    let old_tree_sha = github_api("GET", sprintf("git/commits/%s", old_commit_sha)).tree.sha;
     function dir_line(path) {
         return sprintf("%s", path);
     }
@@ -77,7 +80,7 @@ function synchronize(token_file, cert_file, owner, repo, local_home) {
         return sprintf("%s:%.0f:%s", path, size, sha);
     }
     let remote_list = [];
-    for (let item of github_api("GET", "git/trees/main?recursive=1").tree) {
+    for (let item of github_api("GET", sprintf("git/trees/%s?recursive=1", old_tree_sha)).tree) {
         if (item.type == "tree") {
             push(remote_list, dir_line(item.path));
         } else if (item.type == "blob") {
@@ -161,9 +164,6 @@ function synchronize(token_file, cert_file, owner, repo, local_home) {
         print(m_line);
     }
     print();
-    /**第二步：获取当前 Commit 和 Tree */
-    let old_commit_sha = github_api("GET", "git/ref/heads/main").object.sha;
-    let old_tree_sha = github_api("GET", sprintf("git/commits/%s", old_commit_sha)).tree.sha;
     /**第三步：上传新增和修改文件的内容 */
     let new_tree = [];
     for (let m_line of mod_list) {
@@ -196,7 +196,7 @@ function synchronize(token_file, cert_file, owner, repo, local_home) {
     let new_commit_sha = github_api("POST", "git/commits", body).sha;
     if (new_commit_sha == null) return;
     /**第六步：更新 main 分支 */
-    body = { "sha": new_commit_sha, "force": true };
+    body = { "sha": new_commit_sha, "force": false };
     github_api("PATCH", "git/refs/heads/main", body);
     print("\n\n\n\n");
 }
@@ -204,10 +204,10 @@ let token_file = "C:\\Users\\shajunxing\\Documents\\github-classic-personal-acce
 let cert_file = realpath(joinpath(splitpath(argv[0])[0], "cacert.pem"));
 let owner = "shajunxing";
 let projects = [
-    ["sjx-github", "C:\\Users\\shajunxing\\Toolchain\\projects\\sjx-github"],
     ["banana-preference", "D:\\Blizzard Entertainment\\World of Warcraft\\_retail_\\Interface\\AddOns\\BananaPreference"],
     ["banana-preference-vanilla", "C:\\Users\\shajunxing\\World of Warcraft 1.12.1.5875 enUS\\Interface\\AddOns\\BananaPreference"],
     ["banana-preference-wrath", "C:\\Users\\shajunxing\\World of Warcraft 3.3.5a.12340\\Interface\\AddOns\\BananaPreference"],
+    ["sjx-github", "C:\\Users\\shajunxing\\Toolchain\\projects\\sjx-github"],
     ["view-comic-here", "C:\\Users\\shajunxing\\Toolchain\\projects\\view-comic-here"]
 ];
 for (let proj of projects) {
