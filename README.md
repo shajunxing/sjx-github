@@ -40,7 +40,7 @@
 
 可以从 curl 官方网站下载最新版根证书：
 
-https://curl.se/ca/cacert.pem
+<https://curl.se/ca/cacert.pem>
 
 将下载的文件放到程序能够找到的位置，并按实际路径配置。
 
@@ -100,7 +100,7 @@ The project uses `cacert.pem` to verify HTTPS server certificates.
 
 You can download the latest CA certificate bundle from the official curl website:
 
-https://curl.se/ca/cacert.pem
+<https://curl.se/ca/cacert.pem>
 
 Place the downloaded file somewhere accessible to the program and configure its path accordingly.
 

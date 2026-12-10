@@ -28,7 +28,6 @@ function synchronize(token_file, cert_file, owner, repo, local_home) {
         let resp_message_parts = resp_message:: split("\r\n\r\n");
         let resp_header_list = resp_message_parts[0]:: split("\r\n");
         print(resp_header_list[0]);
-        // print(resp_message_parts[1]);
         print("\n");
         let fields = resp_header_list[0]:: match("^([^\\s]+)\\s+([^\\s]+)\\s+(.+)$");
         header_map = {};
@@ -40,7 +39,9 @@ function synchronize(token_file, cert_file, owner, repo, local_home) {
         let reason = fields[3];
         if (status >= 400 && status < 600) {
             /* 注意切勿打印 token */
-            print(resp_message);
+            print(body);
+            print();
+            print(resp_message_parts[1]);
             throw reason;
         }
         return {
@@ -161,26 +162,30 @@ function synchronize(token_file, cert_file, owner, repo, local_home) {
     print();
     /**第三步：上传新增和修改文件的内容 */
     let new_tree = [];
-    for (let m_line of mod_list) {
-        let m_fields = m_line:: split(":");
-        if (m_fields:: length() == 2) continue; /* 忽略目录 */
-        if (m_fields[0] == verb_add || m_fields[0] == verb_chg) {
-            print(m_fields[1]);
-            let body = { "content": base64(m_fields[1]), "encoding": "base64" };
-            new_tree:: push({
-                "path": m_fields[1],
-                "mode": "100644",
-                "type": "blob",
-                "sha": github_api("POST", "git/blobs", body).sha
-            });
-        } else {
-            new_tree:: push({
-                "path": m_fields[1],
-                "mode": "100644",
-                "type": "blob",
-                "sha": "FUCKYOUIDIOT" /* 删除要求json字符串里保留 null ，所以此处占位再字符串替换 */
-            });
+    try { /* 把正确的提交掉，避免重复上传 */
+        for (let m_line of mod_list) {
+            let m_fields = m_line:: split(":");
+            if (m_fields:: length() == 2) continue; /* 忽略目录 */
+            if (m_fields[0] == verb_add || m_fields[0] == verb_chg) {
+                print(m_fields[1]);
+                let body = { "content": base64(m_fields[1]), "encoding": "base64" };
+                new_tree:: push({
+                    "path": m_fields[1],
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": github_api("POST", "git/blobs", body).sha
+                });
+            } else {
+                new_tree:: push({
+                    "path": m_fields[1],
+                    "mode": "100644",
+                    "type": "blob",
+                    "sha": "FUCKYOUIDIOT" /* 删除要求json字符串里保留 null ，所以此处占位再字符串替换 */
+                });
+            }
         }
+    } catch (err) {
+        print(err);
     }
     if (new_tree:: length() == 0) {
         print("Nothing to be done");
@@ -207,6 +212,7 @@ let projects = [
     ["banana-preference", "D:\\Blizzard Entertainment\\World of Warcraft\\_retail_\\Interface\\AddOns\\BananaPreference"],
     ["banana-preference-vanilla", "C:\\Users\\shajunxing\\World of Warcraft 1.12.1.5875 enUS\\Interface\\AddOns\\BananaPreference"],
     ["banana-preference-wrath", "C:\\Users\\shajunxing\\World of Warcraft 3.3.5a.12340\\Interface\\AddOns\\BananaPreference"],
+    ["linux-purification-plan", "C:\\Users\\shajunxing\\Toolchain\\projects\\linux-purification-plan"],
     ["sjx-abc", "C:\\Users\\shajunxing\\Toolchain\\projects\\sjx-abc"],
     ["sjx-github", "C:\\Users\\shajunxing\\Toolchain\\projects\\sjx-github"],
     ["sjx-make", "C:\\Users\\shajunxing\\Toolchain\\projects\\sjx-make"],
