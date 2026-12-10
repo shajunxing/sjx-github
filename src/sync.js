@@ -153,11 +153,6 @@ function synchronize(token_file, cert_file, owner, repo, local_home) {
         mod_list:: push(sprintf("%s:%s", verb_add, l_line));
         l_idx++;
     }
-    if (mod_list:: length() == 0) {
-        print("Nothing to be done");
-        print("\n\n\n\n");
-        return;
-    }
     mod_list:: sort();
     print("MODIFICATION LIST");
     for (let m_line of mod_list) {
@@ -186,6 +181,11 @@ function synchronize(token_file, cert_file, owner, repo, local_home) {
                 "sha": "FUCKYOUIDIOT" /* 删除要求json字符串里保留 null ，所以此处占位再字符串替换 */
             });
         }
+    }
+    if (new_tree:: length() == 0) {
+        print("Nothing to be done");
+        print("\n\n\n\n");
+        return;
     }
     /**第四步：一次性创建新的 Tree */
     let body = { "base_tree": old_tree_sha, "tree": new_tree }:: tojson():: replace("\"FUCKYOUIDIOT\"", "null");
