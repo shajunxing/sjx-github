@@ -207,7 +207,11 @@ let projects = [
     ["banana-preference", "D:\\Blizzard Entertainment\\World of Warcraft\\_retail_\\Interface\\AddOns\\BananaPreference"],
     ["banana-preference-vanilla", "C:\\Users\\shajunxing\\World of Warcraft 1.12.1.5875 enUS\\Interface\\AddOns\\BananaPreference"],
     ["banana-preference-wrath", "C:\\Users\\shajunxing\\World of Warcraft 3.3.5a.12340\\Interface\\AddOns\\BananaPreference"],
+    ["sjx-abc", "C:\\Users\\shajunxing\\Toolchain\\projects\\sjx-abc"],
     ["sjx-github", "C:\\Users\\shajunxing\\Toolchain\\projects\\sjx-github"],
+    ["sjx-make", "C:\\Users\\shajunxing\\Toolchain\\projects\\sjx-make"],
+    ["sjx-script", "C:\\Users\\shajunxing\\Toolchain\\projects\\sjx-script"],
+    ["sjx-utils", "C:\\Users\\shajunxing\\Toolchain\\projects\\sjx-utils"],
     ["view-comic-here", "C:\\Users\\shajunxing\\Toolchain\\projects\\view-comic-here"]
 ];
 for (let proj of projects) {
